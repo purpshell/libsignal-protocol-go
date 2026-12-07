@@ -157,9 +157,6 @@ func (b *Builder) processV3(ctx context.Context, sessionRecord *record.Session,
 		if message.KyberPreKeyID().IsEmpty || len(message.KyberCiphertext()) == 0 {
 			return nil, nil, fmt.Errorf("%w: kyber prekey ID or ciphertext missing", signalerror.ErrIncompleteMessage)
 		}
-		if b.kyberPreKeyStore == nil {
-			return nil, nil, fmt.Errorf("%w: got PQXDH prekey message without a kyber prekey store", signalerror.ErrNoOneTimeKeyFound)
-		}
 		kyberPreKey, err := b.kyberPreKeyStore.LoadKyberPreKey(ctx, message.KyberPreKeyID().Value)
 		if err != nil {
 			return nil, nil, err

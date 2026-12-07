@@ -17,11 +17,8 @@ var curveOrderMinusOne = [32]byte{
 // IsCanonicalPublicKey reports whether u is a reduced Curve25519 u-coordinate
 // of a point in the prime-order subgroup.
 func IsCanonicalPublicKey(u [32]byte) bool {
-	if !belowFieldPrime(u) {
-		return false
-	}
 	var x, one, num, den, y field.Element
-	if _, err := x.SetBytes(u[:]); err != nil {
+	if _, err := x.SetBytes(u[:]); err != nil || !bytes.Equal(x.Bytes(), u[:]) {
 		return false
 	}
 	one.One()
@@ -33,10 +30,10 @@ func IsCanonicalPublicKey(u [32]byte) bool {
 	if err != nil {
 		return false
 	}
-	lMinusOne, err := edwards25519.NewScalar().SetCanonicalBytes(curveOrderMinusOne[:])
-	if err != nil {
-		return false
-	}
+	var oneScalar [32]byte
+	oneScalar[0] = 1
+	lMinusOne, _ := edwards25519.NewScalar().SetCanonicalBytes(oneScalar[:])
+	lMinusOne.Negate(lMinusOne)
 	// [L]P = [L-1]P + P is the identity only in the prime-order subgroup.
 	q := new(edwards25519.Point).ScalarMult(lMinusOne, p)
 	q.Add(q, p)
