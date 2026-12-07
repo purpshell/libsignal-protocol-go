@@ -8,6 +8,7 @@ import (
 // methods for all stores needed in the Signal Protocol.
 type SignalProtocol interface {
 	IdentityKey
+	KyberPreKey
 	PreKey
 	Session
 	SignedPreKey

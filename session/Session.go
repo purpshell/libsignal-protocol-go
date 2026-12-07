@@ -21,7 +21,7 @@ import (
 
 // NewBuilder constructs a session builder.
 func NewBuilder(sessionStore store.Session, preKeyStore store.PreKey,
-	signedStore store.SignedPreKey, identityStore store.IdentityKey,
+	signedStore store.SignedPreKey, identityStore store.IdentityKey, kyberStore store.KyberPreKey,
 	remoteAddress *protocol.SignalAddress, serializer *serialize.Serializer) *Builder {
 
 	builder := Builder{
@@ -29,6 +29,7 @@ func NewBuilder(sessionStore store.Session, preKeyStore store.PreKey,
 		preKeyStore:       preKeyStore,
 		signedPreKeyStore: signedStore,
 		identityKeyStore:  identityStore,
+		kyberPreKeyStore:  kyberStore,
 		remoteAddress:     remoteAddress,
 		serializer:        serializer,
 	}
@@ -36,22 +37,10 @@ func NewBuilder(sessionStore store.Session, preKeyStore store.PreKey,
 	return &builder
 }
 
-// NewBuilderFromSignal Store constructs a session builder using a
-// SignalProtocol Store.
+// NewBuilderFromSignal constructs a session builder using a SignalProtocol store.
 func NewBuilderFromSignal(signalStore store.SignalProtocol,
 	remoteAddress *protocol.SignalAddress, serializer *serialize.Serializer) *Builder {
-
-	builder := Builder{
-		sessionStore:      signalStore,
-		preKeyStore:       signalStore,
-		signedPreKeyStore: signalStore,
-		identityKeyStore:  signalStore,
-		remoteAddress:     remoteAddress,
-		serializer:        serializer,
-	}
-	builder.kyberPreKeyStore, _ = signalStore.(store.KyberPreKey)
-
-	return &builder
+	return NewBuilder(signalStore, signalStore, signalStore, signalStore, signalStore, remoteAddress, serializer)
 }
 
 // Builder is responsible for setting up encrypted sessions.
@@ -75,10 +64,6 @@ type Builder struct {
 	remoteAddress     *protocol.SignalAddress
 	serializer        *serialize.Serializer
 	kyberPreKeyStore  store.KyberPreKey
-}
-
-func (b *Builder) SetKyberPreKeyStore(kyberStore store.KyberPreKey) {
-	b.kyberPreKeyStore = kyberStore
 }
 
 // Process builds a new session from a session record and pre

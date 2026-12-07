@@ -192,3 +192,14 @@ func (i *InMemorySenderKey) StoreSenderKey(ctx context.Context, senderKeyName *p
 func (i *InMemorySenderKey) LoadSenderKey(ctx context.Context, senderKeyName *protocol.SenderKeyName) (*groupRecord.SenderKey, error) {
 	return i.store[senderKeyName], nil
 }
+
+// emptyKyberPreKeyStore supplies no Kyber keys for classical session tests.
+type emptyKyberPreKeyStore struct{}
+
+func (emptyKyberPreKeyStore) LoadKyberPreKey(context.Context, uint32) (*record.KyberPreKey, error) {
+	return nil, nil
+}
+
+func (emptyKyberPreKeyStore) MarkKyberPreKeyUsed(context.Context, uint32) error {
+	return nil
+}

@@ -41,6 +41,7 @@ func (u *user) buildSession(address *protocol.SignalAddress, serializer *seriali
 		u.preKeyStore,
 		u.signedPreKeyStore,
 		u.identityStore,
+		emptyKyberPreKeyStore{},
 		address,
 		serializer,
 	)
